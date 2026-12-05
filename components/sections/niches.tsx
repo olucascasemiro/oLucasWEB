@@ -20,11 +20,6 @@ import { track } from "@/lib/track";
 
 const ICONS = { HeartPulse, Building2, ShoppingBag, Wrench };
 
-const STEPS = [
-  { n: "1", t: "Escolha seu segmento" },
-  { n: "2", t: "Veja a automação em ação" },
-  { n: "3", t: "Fale comigo e receba o diagnóstico" },
-];
 
 function ChatMock({ niche }: { niche: NicheItem }) {
   const reduced = useReducedMotion();
@@ -39,7 +34,8 @@ function ChatMock({ niche }: { niche: NicheItem }) {
     setShown(0);
     const timers = msgs.map((_, i) => setTimeout(() => setShown(i + 1), 450 + i * 900));
     return () => timers.forEach(clearTimeout);
-  }, [niche.id, msgs, reduced]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- msgs deriva de niche.id
+  }, [niche.id, msgs.length, reduced]);
 
   if (!niche.conversation) {
     return (
@@ -160,22 +156,6 @@ export function NichesSection() {
                 {siteConfig.nichesSection.subtitle}
               </p>
 
-              {/* Como usar esta seção */}
-              <ol className="mt-7 flex flex-col items-center justify-center gap-2 sm:flex-row sm:gap-0">
-                {STEPS.map((s, i) => (
-                  <li key={s.n} className="flex items-center">
-                    <span className="inline-flex items-center gap-2 text-sm font-medium text-(color:--color-n3-ink)">
-                      <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-(color:--color-n3-ink) text-xs font-bold text-white">
-                        {s.n}
-                      </span>
-                      {s.t}
-                    </span>
-                    {i < STEPS.length - 1 && (
-                      <span className="mx-4 hidden h-px w-10 bg-(color:--color-n3-line) sm:block" aria-hidden="true" />
-                    )}
-                  </li>
-                ))}
-              </ol>
             </div>
 
             <div className="mt-10 grid gap-6 lg:grid-cols-12">
