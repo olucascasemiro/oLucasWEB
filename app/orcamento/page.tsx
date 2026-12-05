@@ -13,9 +13,9 @@ export default function OrcamentoPage() {
     <div className="flex min-h-screen flex-col pb-20 md:pb-0">
       <Navbar2 />
       <main className="flex-1">
-        <section className="py-14 sm:py-20">
+        <section className="pt-32 pb-16 sm:pt-36 sm:pb-20 lg:pt-40">
           <div className="n3-container grid gap-12 lg:grid-cols-[1fr_1.15fr] lg:items-start">
-            <div className="lg:sticky lg:top-28">
+            <div className="lg:sticky lg:top-32">
               <p className="text-xs font-semibold uppercase tracking-[0.12em] text-(color:--color-n3-accent)">Orçamento sem compromisso</p>
               <h1 className="mt-3 text-4xl font-bold leading-[1.1] tracking-[-0.04em] text-(color:--color-n3-ink) sm:text-5xl">
                 Vamos tirar sua ideia do papel?
