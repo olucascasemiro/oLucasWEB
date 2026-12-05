@@ -26,7 +26,7 @@ function IsometricLayers({ reducedMotion }: { reducedMotion: boolean | null }) {
         }
       }}
     >
-      {/* Brilho suave laranja atrás da pilha */}
+      {/* Brilho suave verde atrás da pilha */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute left-1/2 top-1/2 h-64 w-64 -translate-x-1/2 -translate-y-1/2 rounded-full bg-(color:--color-n3-accent)/15 blur-3xl transition-opacity duration-500"
@@ -67,7 +67,7 @@ function IsometricLayers({ reducedMotion }: { reducedMotion: boolean | null }) {
           aria-hidden="true"
           animate={reducedMotion ? undefined : { y: [0, -6, 0] }}
           transition={{ duration: 4.8, repeat: Infinity, ease: "easeInOut", delay: 1.1 }}
-          className="pointer-events-none absolute bottom-[22%] right-[16%] h-3 w-3 rounded-full bg-gradient-to-br from-(color:--color-n3-accent) to-orange-300 shadow-sm"
+          className="pointer-events-none absolute bottom-[22%] right-[16%] h-3 w-3 rounded-full bg-gradient-to-br from-(color:--color-n3-accent) to-green-300 shadow-sm"
         />
 
         {/* Pilha de 3 camadas isométricas */}
@@ -111,7 +111,7 @@ function IsometricLayers({ reducedMotion }: { reducedMotion: boolean | null }) {
               y: expanded ? 4 : 6,
             }}
             transition={{ type: "spring", stiffness: 220, damping: 22 }}
-            className="absolute inset-0 flex items-end justify-between rounded-[28px] border border-(color:--color-n3-accent)/45 bg-white p-4 shadow-[0_18px_32px_-14px_rgba(255,122,47,0.28)]"
+            className="absolute inset-0 flex items-end justify-between rounded-[28px] border border-(color:--color-n3-accent)/45 bg-white p-4 shadow-[0_18px_32px_-14px_rgba(22,163,74,0.28)]"
             style={{
               transform: "rotateX(56deg) rotateZ(-45deg)",
             }}

@@ -80,6 +80,7 @@ export function WorkflowSection() {
                 apps={WORKFLOW_APPS}
                 title={activePain.label}
                 animated
+                mode="showcase"
                 className="min-h-[340px] sm:min-h-[380px]"
               />
             </div>

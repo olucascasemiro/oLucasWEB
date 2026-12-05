@@ -289,7 +289,7 @@ export default function WorkflowBlueprint({ initialGraph, apps, title = "Editor 
             onInit={instance => { flowRef.current = instance; setFlow(instance); }} onNodesChange={onNodesChange} onEdgesChange={onEdgesChange} onConnect={connect}
             isValidConnection={connection => canConnect(connection, graph)}
             onNodeClick={(_, node) => { setSelected(node.id); setEditing(null); }}
-            nodesFocusable edgesFocusable disableKeyboardA11y={false}
+            nodesConnectable={!isShowcase} nodesFocusable edgesFocusable disableKeyboardA11y={false}
             minZoom={0.3} maxZoom={1.5} zoomOnScroll={false} zoomOnDoubleClick={false} autoPanOnNodeDrag={false} preventScrolling={false}
             deleteKeyCode={null} snapToGrid snapGrid={[10, 10]} aria-label={`Diagrama: ${title}`}
             >

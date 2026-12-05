@@ -10,18 +10,20 @@ export function TrustStrip() {
     >
       <div className="n3-container flex flex-col items-start justify-between gap-6 lg:flex-row lg:items-center">
         {/* Ferramentas em escala neutra */}
-        <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
+        <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-5">
           <span className="text-xs font-semibold uppercase tracking-wider text-(color:--color-n3-grey)">
             Stack principal:
           </span>
+          <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:gap-x-3">
           {TRUST_TOOLS.map((tool) => (
             <span
               key={tool.id}
-              className="rounded-full border border-(color:--color-n3-line) bg-(color:--color-n3-page) px-3 py-1 text-xs font-medium text-(color:--color-n3-grey)"
+              className="whitespace-nowrap rounded-full text-center border border-(color:--color-n3-line) bg-(color:--color-n3-page) px-3 py-1 text-xs font-medium text-(color:--color-n3-grey)"
             >
               {tool.name}
             </span>
           ))}
+          </div>
         </div>
 
         {/* 3 Indicadores verdadeiros */}
