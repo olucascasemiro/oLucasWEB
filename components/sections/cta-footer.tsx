@@ -70,6 +70,16 @@ export function CtaFooter() {
                     FAQ
                   </a>
                 </li>
+                <li>
+                  <Link href="/orcamento" className="hover:text-(color:--color-n3-ink)">
+                    Pedir orçamento
+                  </Link>
+                </li>
+                <li>
+                  <a href="https://cliente.olucasweb.com.br/login" className="hover:text-(color:--color-n3-ink)">
+                    Área do cliente
+                  </a>
+                </li>
               </ul>
             </div>
 

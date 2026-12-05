@@ -2,5 +2,9 @@
   "framework": "nextjs",
   "buildCommand": "npm run build",
   "installCommand": "npm install",
-  "outputDirectory": ".next"
+  "outputDirectory": ".next",
+  "rewrites": [
+    { "source": "/pedido/:path*", "destination": "https://cliente.olucasweb.com.br/pedido/:path*" },
+    { "source": "/briefing/:path*", "destination": "https://cliente.olucasweb.com.br/briefing/:path*" }
+  ]
 }

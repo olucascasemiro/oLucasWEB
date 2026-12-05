@@ -8,6 +8,8 @@ import { ChevronDown, Menu, X } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa6";
 import { siteConfig, waLink } from "@/lib/site";
 import { track } from "@/lib/track";
+
+const CLIENT_AREA = (process.env.NEXT_PUBLIC_HUB_URL || "https://cliente.olucasweb.com.br") + "/login";
 import { getVisibleTestimonials } from "@/src/data/testimonials";
 
 type MegaColumn = {
@@ -145,6 +147,18 @@ export default function Navbar2() {
 
             {/* Right actions */}
             <div className="hidden shrink-0 items-center gap-3 lg:flex">
+              <Link
+                href="/orcamento"
+                className="rounded-full px-3 py-2 text-sm font-medium text-zinc-700 transition-colors hover:text-(color:--color-n3-ink)"
+              >
+                Orçamento
+              </Link>
+              <a
+                href={CLIENT_AREA}
+                className="rounded-full border border-(color:--color-n3-line) px-4 py-2.5 text-sm font-medium text-zinc-700 transition-colors hover:border-(color:--color-n3-accent) hover:text-(color:--color-n3-ink)"
+              >
+                Área do cliente
+              </a>
               <a
                 href={waLink("Oi Lucas, vim pelo seu portfólio e quero conversar.")}
                 target="_blank"
@@ -313,6 +327,19 @@ export default function Navbar2() {
                   )}
 
                   <div className="mt-4 flex flex-col gap-3 border-t border-zinc-100 pt-4">
+                    <Link
+                      href="/orcamento"
+                      onClick={() => setMobileOpen(false)}
+                      className="inline-flex items-center justify-center rounded-full border border-(color:--color-n3-line) px-5 py-3 text-sm font-semibold text-zinc-800"
+                    >
+                      Pedir orçamento
+                    </Link>
+                    <a
+                      href={CLIENT_AREA}
+                      className="inline-flex items-center justify-center rounded-full border border-(color:--color-n3-line) px-5 py-3 text-sm font-semibold text-zinc-800"
+                    >
+                      Área do cliente
+                    </a>
                     <a
                       href={waLink("Oi Lucas, vim pelo seu portfólio e quero conversar.")}
                       target="_blank"
