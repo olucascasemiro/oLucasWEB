@@ -4,7 +4,17 @@
   "installCommand": "npm install",
   "outputDirectory": ".next",
   "rewrites": [
-    { "source": "/pedido/:path*", "destination": "https://cliente.olucasweb.com.br/pedido/:path*" },
-    { "source": "/briefing/:path*", "destination": "https://cliente.olucasweb.com.br/briefing/:path*" }
+    {
+      "source": "/proposta/:path*",
+      "destination": "https://cliente.olucasweb.com.br/proposta/:path*"
+    },
+    {
+      "source": "/pedido/:path*",
+      "destination": "https://cliente.olucasweb.com.br/pedido/:path*"
+    },
+    {
+      "source": "/briefing/:path*",
+      "destination": "https://cliente.olucasweb.com.br/briefing/:path*"
+    }
   ]
 }
