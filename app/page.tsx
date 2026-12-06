@@ -5,12 +5,16 @@ import { Hero } from "@/components/sections/hero";
 import { TrustStrip } from "@/components/sections/trust-strip";
 import { NichesSection } from "@/components/sections/niches";
 import { CaseSection } from "@/components/sections/case-section";
-import { WorkflowSection } from "@/components/sections/workflow-section";
+import dynamic from "next/dynamic";
 import { HowIWorkSection } from "@/components/sections/how-i-work";
 import { Testimonials } from "@/components/sections/testimonials";
 import { AboutSection } from "@/components/sections/about";
 import { FaqSection } from "@/components/sections/faq-section";
 import { CtaFooter } from "@/components/sections/cta-footer";
+
+const WorkflowSection = dynamic(() =>
+  import("@/components/sections/workflow-section").then((m) => m.WorkflowSection)
+);
 
 export default function HomePage() {
   return (

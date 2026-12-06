@@ -55,7 +55,7 @@ function IsometricLayers({ reducedMotion }: { reducedMotion: boolean | null }) {
           aria-hidden="true"
           animate={reducedMotion ? undefined : { y: [0, -8, 0] }}
           transition={{ duration: 4.2, repeat: Infinity, ease: "easeInOut" }}
-          className="pointer-events-none absolute left-[12%] top-[24%] h-2.5 w-2.5 rounded-full bg-gradient-to-br from-(color:--color-n3-accent) to-amber-300 shadow-sm"
+          className="pointer-events-none absolute left-[12%] top-[24%] h-2.5 w-2.5 rounded-full bg-gradient-to-br from-(color:--color-n3-accent) to-green-300 shadow-sm"
         />
         <m.span
           aria-hidden="true"

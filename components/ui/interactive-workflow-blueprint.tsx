@@ -131,21 +131,11 @@ function normalizeGraph(graph: WorkflowGraph): WorkflowGraph {
 
 export default function WorkflowBlueprint({ initialGraph, apps, title = "Editor de fluxo", className = "", style, animated = true, mode = "editor", agentTemplate, onChange }: WorkflowBlueprintProps) {
   const [graph, setGraph] = useState(() => normalizeGraph(initialGraph));
-  const [selected, setSelected] = useState(initialGraph.nodes[0]?.id ?? "");
-  const [source, setSource] = useState("");
-  const [target, setTarget] = useState("");
-  const [message, setMessage] = useState("Escolha uma ação ou arraste um bloco para simular.");
-  const [history, setHistory] = useState<WorkflowGraph[]>([]);
-  const [flow, setFlow] = useState<ReactFlowInstance<WorkflowNode> | null>(null);
+    const [flow, setFlow] = useState<ReactFlowInstance<WorkflowNode> | null>(null);
   const [width, setWidth] = useState(0);
   const [motionPaused, setMotionPaused] = useState(false);
-  const [editing, setEditing] = useState<{ id: string; label: string; detail: string; tool: string } | null>(null);
   const canvasRef = useRef<HTMLDivElement>(null);
   const flowRef = useRef<ReactFlowInstance<WorkflowNode> | null>(null);
-  const editLabelRef = useRef<HTMLInputElement>(null);
-  const editButtonRef = useRef<HTMLButtonElement>(null);
-  const selectedRef = useRef<HTMLSelectElement>(null);
-  const initialRef = useRef(normalizeGraph(initialGraph));
   const sequence = useRef(0);
   const uid = useId().replace(/:/g, "");
   const changed = useRef(false);
@@ -155,10 +145,6 @@ export default function WorkflowBlueprint({ initialGraph, apps, title = "Editor 
   useEffect(() => {
     if (changed.current) onChangeRef.current?.(graph);
   }, [graph]);
-  const editingId = editing?.id;
-  useEffect(() => {
-    if (editingId) editLabelRef.current?.focus();
-  }, [editingId]);
   useEffect(() => {
     const element = canvasRef.current;
     if (!element) return;
@@ -168,47 +154,12 @@ export default function WorkflowBlueprint({ initialGraph, apps, title = "Editor 
   }, []);
 
   const commit = (next: WorkflowGraph, announcement: string) => {
-    setHistory(h => [...h.slice(-19), graph]);
     changed.current = true;
     setGraph(normalizeGraph(next));
-    setMessage(announcement);
   };
   const connect = (connection: Pick<Connection, "source" | "target">) => {
-    if (!canConnect(connection, graph)) { setMessage("Escolha dois blocos diferentes sem conexão repetida ou ciclo."); return; }
+    if (!canConnect(connection, graph)) return;
     commit({ ...graph, edges: [...graph.edges, { id: `${uid}-edge-${++sequence.current}`, ...connection, type: "blueprint" }] }, "Conexão adicionada.");
-  };
-  const add = (action: WorkflowAction, editNow = false) => {
-    if (graph.nodes.length >= 20) { setMessage("Este quadro suporta até 20 blocos. Remova um antes de adicionar outro."); return; }
-    const after = graph.nodes.find(n => n.id === selected);
-    const id = `${uid}-node-${++sequence.current}`;
-    const position = { x: after ? after.position.x + 260 : 30, y: after ? after.position.y : 80 };
-    while (graph.nodes.some(n => Math.abs(n.position.x - position.x) < 212 && Math.abs(n.position.y - position.y) < 184)) position.y += 194;
-    const node: WorkflowNode = { id, type: "blueprint", position, data: { ...action }, selected: true };
-    const outgoing = graph.edges.filter(e => e.source === after?.id);
-    let edges = graph.edges;
-    // A single successor can be preserved when inserting. Branches are never silently rewired.
-    if (after) {
-      if (outgoing.length === 1) edges = edges.map(e => e.id === outgoing[0].id ? { ...e, source: id } : e);
-      edges = [...edges, { id: `${uid}-edge-${++sequence.current}`, source: after.id, target: id, type: "blueprint" }];
-    }
-    commit({ nodes: [...graph.nodes.map(n => ({ ...n, selected: false })), node], edges }, `${action.label} adicionado${after ? ` após ${after.data.label}` : ""}.`);
-    setSelected(id);
-    setEditing(editNow ? { id, label: action.label, detail: action.detail, tool: action.tool ?? "" } : null);
-    void flow?.setCenter(position.x + 98, position.y + 84, { zoom: width < 600 ? 0.9 : 1 });
-  };
-  const remove = () => {
-    const node = graph.nodes.find(n => n.id === selected);
-    if (!node) return;
-    const incoming = graph.edges.filter(edge => edge.target === selected);
-    const outgoing = graph.edges.filter(edge => edge.source === selected);
-    const remaining = { nodes: graph.nodes.filter(n => n.id !== selected), edges: graph.edges.filter(e => e.source !== selected && e.target !== selected) };
-    const bridge = incoming.length === 1 && outgoing.length === 1 ? { source: incoming[0].source, target: outgoing[0].target } : null;
-    const reconnect = bridge && canConnect(bridge, remaining);
-    if (reconnect) remaining.edges.push({ id: `${uid}-edge-${++sequence.current}`, ...bridge, type: "blueprint" });
-    commit(remaining, reconnect ? `${node.data.label} removido. As etapas vizinhas continuam conectadas.` : `${node.data.label} e suas conexões removidos.`);
-    setSelected("");
-    setEditing(null);
-    selectedRef.current?.focus();
   };
   const onNodesChange = useCallback((changes: NodeChange<WorkflowNode>[]) => {
     changed.current = true;
@@ -231,40 +182,11 @@ export default function WorkflowBlueprint({ initialGraph, apps, title = "Editor 
       });
       return { ...g, nodes: applyNodeChanges(boundedChanges, g.nodes) };
     });
-    const selection = changes.find(c => c.type === "select" && c.selected);
-    if (selection && "id" in selection) setSelected(selection.id);
   }, []);
   const onEdgesChange = useCallback((changes: EdgeChange[]) => {
     changed.current = true;
     setGraph(g => ({ ...g, edges: applyEdgeChanges(changes, g.edges) }));
   }, []);
-  const focusNode = (id: string) => {
-    setSelected(id);
-    setEditing(null);
-    setGraph(g => ({ ...g, nodes: g.nodes.map(n => ({ ...n, selected: n.id === id })) }));
-    const node = graph.nodes.find(n => n.id === id);
-    if (node) void flow?.setCenter(node.position.x + 98, node.position.y + 84, { zoom: 1 });
-  };
-  const editSelected = () => {
-    const node = graph.nodes.find(item => item.id === selected);
-    if (node) setEditing({ id: node.id, label: node.data.label, detail: node.data.detail, tool: node.data.tool ?? "" });
-  };
-  const saveStep = () => {
-    if (!editing || !editing.label.trim()) return;
-    const name = editing.label.trim();
-    commit({ ...graph, nodes: graph.nodes.map(node => node.id === editing.id
-      ? { ...node, data: { ...node.data, label: name, detail: editing.detail.trim(), tool: editing.tool.trim() || undefined } }
-      : node) }, `${name} atualizado.`);
-    setEditing(null);
-    editButtonRef.current?.focus();
-  };
-  const download = () => {
-    const clean = { nodes: graph.nodes.map(({ id, position, data }) => ({ id, type: "blueprint", position, data })), edges: graph.edges.map(({ id, source, target }) => ({ id, source, target, type: "blueprint" })) };
-    const url = URL.createObjectURL(new Blob([JSON.stringify(clean, null, 2)], { type: "application/json" }));
-    const link = document.createElement("a"); link.href = url; link.download = "fluxo-automacao.json"; link.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
-    setMessage("Fluxo exportado como JSON. Nenhuma integração real está conectada nesta prévia.");
-  };
 
   const isShowcase = mode === "showcase";
 
@@ -272,15 +194,11 @@ export default function WorkflowBlueprint({ initialGraph, apps, title = "Editor 
     <style>{styles}</style>
     <header className="wb-header">
       <span className="wb-mark" aria-hidden="true">{isShowcase ? "✦" : "+"}</span>
-      <div className="wb-heading"><h2>{title}</h2><span>{isShowcase ? "Fluxo interativo · arraste os blocos" : "Fluxo ilustrativo interativo"}</span></div>
-      {isShowcase ? (
-        <div className="wb-header-actions">
+      <div className="wb-heading"><h2>{title}</h2><span>{isShowcase ? "Fluxo interativo · explore as etapas" : "Fluxo ilustrativo interativo"}</span></div>
+              <div className="wb-header-actions">
           <button type="button" onClick={() => void flow?.fitView({ padding: 0.14, maxZoom: 1 })}>Centralizar</button>
           {animated && <button type="button" onClick={() => setMotionPaused(p => !p)} aria-pressed={motionPaused}>{motionPaused ? "Retomar" : "Pausar"}</button>}
         </div>
-      ) : (
-        <div className="wb-header-actions"><button type="button" onClick={() => add({ ...agentTemplate, label: agentTemplate?.label ?? "Novo agente IA", detail: agentTemplate?.detail ?? "Descreva o que este agente faz.", kind: "agent" }, true)} disabled={graph.nodes.length >= 20}>+ Agente IA</button><button type="button" onClick={() => { const previous = history.at(-1); if (previous) { changed.current = true; setGraph(previous); setHistory(h => h.slice(0, -1)); setSelected(""); setEditing(null); setMessage("Última edição desfeita."); } }} disabled={!history.length}>Desfazer</button><button type="button" className="wb-primary" onClick={download}>Exportar JSON <span aria-hidden="true">↗</span></button></div>
-      )}
     </header>
     <div className="wb-workspace">
       <div className="wb-canvas-column">
@@ -288,7 +206,6 @@ export default function WorkflowBlueprint({ initialGraph, apps, title = "Editor 
           <ReactFlow<WorkflowNode> nodes={graph.nodes} edges={graph.edges} nodeTypes={nodeTypes} edgeTypes={edgeTypes}
             onInit={instance => { flowRef.current = instance; setFlow(instance); }} onNodesChange={onNodesChange} onEdgesChange={onEdgesChange} onConnect={connect}
             isValidConnection={connection => canConnect(connection, graph)}
-            onNodeClick={(_, node) => { setSelected(node.id); setEditing(null); }}
             nodesConnectable={!isShowcase} nodesFocusable edgesFocusable disableKeyboardA11y={false}
             minZoom={0.3} maxZoom={1.5} zoomOnScroll={false} zoomOnDoubleClick={false} autoPanOnNodeDrag={false} preventScrolling={false}
             deleteKeyCode={null} snapToGrid snapGrid={[10, 10]} aria-label={`Diagrama: ${title}`}
@@ -304,33 +221,7 @@ export default function WorkflowBlueprint({ initialGraph, apps, title = "Editor 
           </div>
         </div>
         <div className="wb-status"><span><i aria-hidden="true" /> {graph.nodes.length} etapas conectadas</span><span>Arraste os blocos para explorar</span></div>
-        {!isShowcase && <div className="wb-editor">
-          <div className="wb-edit-row"><label htmlFor={`${uid}-selected`}>Etapa selecionada</label><select ref={selectedRef} id={`${uid}-selected`} value={graph.nodes.some(n => n.id === selected) ? selected : ""} onChange={e => focusNode(e.target.value)}><option value="">Novo bloco solto</option>{graph.nodes.map(n => <option key={n.id} value={n.id}>{n.data.label}</option>)}</select><button ref={editButtonRef} type="button" onClick={editSelected} disabled={!graph.nodes.some(n => n.id === selected)}>Editar etapa</button><button type="button" onClick={remove} disabled={!graph.nodes.some(n => n.id === selected)}>Remover</button></div>
-          {editing && <form className="wb-step-form" onSubmit={event => { event.preventDefault(); saveStep(); }}>
-            <label>Nome da etapa<input ref={editLabelRef} required maxLength={60} value={editing.label} onChange={event => setEditing({ ...editing, label: event.target.value })} /></label>
-            <label>O que ela faz<textarea maxLength={160} rows={2} value={editing.detail} onChange={event => setEditing({ ...editing, detail: event.target.value })} /></label>
-            <label>Ferramenta (opcional)<input maxLength={40} value={editing.tool} onChange={event => setEditing({ ...editing, tool: event.target.value })} /></label>
-            <div><button type="submit" className="wb-primary">Salvar etapa</button><button type="button" onClick={() => { setEditing(null); editButtonRef.current?.focus(); }}>Cancelar</button></div>
-          </form>}
-          <form className="wb-connect" onSubmit={e => { e.preventDefault(); connect({ source, target }); }}>
-            <label>De<select value={source} onChange={e => setSource(e.target.value)}><option value="">Origem</option>{graph.nodes.map(n => <option key={n.id} value={n.id}>{n.data.label}</option>)}</select></label>
-            <span aria-hidden="true">→</span>
-            <label>Para<select value={target} onChange={e => setTarget(e.target.value)}><option value="">Destino</option>{graph.nodes.map(n => <option key={n.id} value={n.id}>{n.data.label}</option>)}</select></label>
-            <button type="submit" disabled={!source || !target}>Conectar</button>
-          </form>
-          <details className="wb-details"><summary>Conexões ({graph.edges.length}) e atalhos</summary><p>Use Tab até uma etapa, press Enter para selecioná-la e use as setas para mover. Arraste entre os pontos ou use o formulário acima para conectar etapas. Ao remover uma etapa com apenas uma entrada e uma saída, os vizinhos continuam ligados.</p>{graph.edges.length ? <ul>{graph.edges.map(edge => <li key={edge.id}><span>{graph.nodes.find(n => n.id === edge.source)?.data.label} → {graph.nodes.find(n => n.id === edge.target)?.data.label}</span><button type="button" aria-label={`Remover conexão de ${graph.nodes.find(n => n.id === edge.source)?.data.label} para ${graph.nodes.find(n => n.id === edge.target)?.data.label}`} onClick={() => commit({ ...graph, edges: graph.edges.filter(e => e.id !== edge.id) }, "Conexão removida.")}>Remover</button></li>)}</ul> : <p>Nenhuma conexão ainda.</p>}</details>
-          <p className="wb-message" role="status" aria-live="polite">{message}</p>
-          <button type="button" className="wb-reset" onClick={() => { commit(normalizeGraph(initialRef.current), "Fluxo inicial restaurado."); setSelected(initialRef.current.nodes[0]?.id ?? ""); setEditing(null); }}>Restaurar fluxo inicial</button>
-        </div>}
       </div>
-      {!isShowcase && <aside className="wb-stack" aria-label="Integrações disponíveis">
-        <div className="wb-stack-heading"><h3>Integrações</h3><span aria-hidden="true">▱</span></div>
-        <p>Clique em uma ação para adicioná-la após a etapa selecionada.</p>
-        {apps.map((app, index) => <details key={app.id} open={index === 0} className="wb-app">
-          <summary><span className="wb-app-mark" aria-hidden="true"><BrandMark key={app.logo} src={app.logo} fallback={app.name.slice(0, 1)} /></span><strong>{app.name}</strong><small>{app.actions.length}</small></summary>
-          <div className="wb-actions">{app.actions.map((action, i) => <button key={`${app.id}-${i}`} type="button" onClick={() => add({ ...action, logo: action.logo ?? app.logo })} disabled={graph.nodes.length >= 20} aria-label={`Adicionar ${action.label} de ${app.name}`}><span>{action.label}<small>{labels[action.kind]}</small></span><b aria-hidden="true">+</b></button>)}</div>
-        </details>)}
-      </aside>}
     </div>
   </section>;
 }
