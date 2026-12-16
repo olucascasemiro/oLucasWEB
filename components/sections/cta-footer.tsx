@@ -2,6 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
+import { OPEN_COOKIE_PREFS } from "@/components/ui/cookie-consent";
 import FinalCtaBanner from "@/components/ui/final-cta-banner";
 import { Reveal } from "@/components/ui/reveal";
 import { siteConfig, waLink } from "@/lib/site";
@@ -114,6 +115,15 @@ export function CtaFooter() {
                   <Link href="/privacidade" className="hover:text-(color:--color-n3-ink)">
                     Política de privacidade
                   </Link>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => window.dispatchEvent(new Event(OPEN_COOKIE_PREFS))}
+                    className="hover:text-(color:--color-n3-ink)"
+                  >
+                    Preferências de cookies
+                  </button>
                 </li>
               </ul>
             </div>

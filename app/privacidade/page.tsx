@@ -63,6 +63,13 @@ export default function PrivacidadePage() {
               Nos termos do art. 18 da LGPD, você pode solicitar a confirmação da existência de tratamento, acesso, correção ou eliminação dos seus dados pessoais a qualquer momento através do contato informado no item 1.
             </p>
           </section>
+
+          <section className="space-y-2">
+            <h2 className="text-lg font-semibold">5. Cookies e ferramentas de medição</h2>
+            <p className="text-sm leading-relaxed text-(color:--color-n3-grey)">
+              Com o seu consentimento, este site usa o Google Analytics e o Pixel da Meta para medir visitas, entender quais páginas e botões são mais usados e exibir anúncios a quem já visitou o site. Essas ferramentas só são carregadas depois que você clica em &quot;Aceitar&quot; no aviso de cookies. Se você recusar, nada é enviado. Você pode mudar sua escolha a qualquer momento pelo link &quot;Preferências de cookies&quot; no rodapé.
+            </p>
+          </section>
         </article>
       </div>
     </div>
