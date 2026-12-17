@@ -73,6 +73,37 @@ function Fundo({ cor }: { cor: string }) {
   );
 }
 
+function SiteFrame({ src, title, fallback, baseWidth }: { src: string; title: string; fallback: string; baseWidth: number }) {
+  const boxRef = useRef<HTMLDivElement>(null);
+  const [scale, setScale] = useState(0);
+
+  useEffect(() => {
+    const el = boxRef.current;
+    if (!el) return;
+    const medir = () => setScale(el.clientWidth / baseWidth);
+    medir();
+    const ro = new ResizeObserver(medir);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [baseWidth]);
+
+  return (
+    <div ref={boxRef} className="relative h-full w-full overflow-hidden bg-white">
+      <Image src={fallback} alt="" fill sizes="800px" className="object-cover object-top" aria-hidden="true" />
+      {scale > 0 && (
+        <iframe
+          src={src}
+          title={title}
+          loading="lazy"
+          sandbox="allow-scripts allow-same-origin allow-forms"
+          className="absolute left-0 top-0 border-0 bg-white"
+          style={{ width: baseWidth, height: `${100 / scale}%`, transform: `scale(${scale})`, transformOrigin: "top left" }}
+        />
+      )}
+    </div>
+  );
+}
+
 function Viewer({ index, onClose }: { index: number; onClose: () => void }) {
   const p = PROJETOS[index];
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -133,32 +164,14 @@ function Viewer({ index, onClose }: { index: number; onClose: () => void }) {
                 <span className="h-2 w-2 rounded-full bg-neutral-300" />
                 <span className="h-2 w-2 rounded-full bg-neutral-300" />
               </div>
-              <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-                <Image
-                  src={`/portfolio/${p.slug}-desktop.webp`}
-                  alt={`Site ${p.nome} no computador`}
-                  width={800}
-                  height={450}
-                  sizes="(min-width: 1024px) 800px, 100vw"
-                  className="h-auto w-full"
-                />
-              </div>
+              <div className="min-h-0 flex-1"><SiteFrame src={p.embed} title={`Site ${p.nome} no computador`} fallback={`/portfolio/${p.slug}-desktop.webp`} baseWidth={1280} /></div>
             </div>
           </div>
 
           <div className="mx-auto flex min-h-[70vh] w-full max-w-[300px] min-w-0 flex-col lg:min-h-0">
             <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-(color:--color-n3-grey)">Celular</p>
             <div className="min-h-0 flex-1 overflow-hidden rounded-[2rem] border-[6px] border-neutral-900 bg-neutral-900 shadow-lg">
-              <div className="h-full overflow-y-auto overscroll-contain rounded-[1.5rem] bg-white">
-                <Image
-                  src={`/portfolio/${p.slug}-mobile.webp`}
-                  alt={`Site ${p.nome} no celular`}
-                  width={375}
-                  height={812}
-                  sizes="300px"
-                  className="h-auto w-full"
-                />
-              </div>
+              <div className="h-full overflow-hidden rounded-[1.5rem] bg-white"><SiteFrame src={p.embed} title={`Site ${p.nome} no celular`} fallback={`/portfolio/${p.slug}-mobile.webp`} baseWidth={390} /></div>
             </div>
           </div>
         </div>
