@@ -73,7 +73,7 @@ function Fundo({ cor }: { cor: string }) {
   );
 }
 
-function SiteFrame({ src, title, fallback, baseWidth }: { src: string; title: string; fallback: string; baseWidth: number }) {
+function SiteFrame({ src, title, fallback, baseWidth, enabled = true, onLoaded }: { src: string; title: string; fallback: string; baseWidth: number; enabled?: boolean; onLoaded?: () => void }) {
   const boxRef = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0);
 
@@ -89,12 +89,12 @@ function SiteFrame({ src, title, fallback, baseWidth }: { src: string; title: st
 
   return (
     <div ref={boxRef} className="relative h-full w-full overflow-hidden bg-white">
-      <Image src={fallback} alt="" fill sizes="800px" className="object-cover object-top" aria-hidden="true" />
-      {scale > 0 && (
+      <Image src={fallback} alt="" fill sizes="(min-width: 1024px) 60vw, 100vw" priority className="object-cover object-top" aria-hidden="true" />
+      {scale > 0 && enabled && (
         <iframe
           src={src}
           title={title}
-          loading="lazy"
+          onLoad={onLoaded}
           sandbox="allow-scripts allow-same-origin allow-forms"
           className="absolute left-0 top-0 border-0 bg-white"
           style={{ width: baseWidth, height: `${100 / scale}%`, transform: `scale(${scale})`, transformOrigin: "top left" }}
@@ -107,6 +107,11 @@ function SiteFrame({ src, title, fallback, baseWidth }: { src: string; title: st
 function Viewer({ index, onClose }: { index: number; onClose: () => void }) {
   const p = PROJETOS[index];
   const closeRef = useRef<HTMLButtonElement>(null);
+  const [deskOk, setDeskOk] = useState(false);
+  useEffect(() => {
+    const t = setTimeout(() => setDeskOk(true), 3500);
+    return () => clearTimeout(t);
+  }, []);
 
   useEffect(() => {
     const prev = document.body.style.overflow;
@@ -135,7 +140,7 @@ function Viewer({ index, onClose }: { index: number; onClose: () => void }) {
         role="dialog"
         aria-modal="true"
         aria-label={`Site ${p.nome}`}
-        className="flex h-[92vh] w-full max-w-6xl flex-col overflow-hidden rounded-t-3xl bg-neutral-100 sm:h-[88vh] sm:rounded-3xl"
+        className="flex h-[96vh] w-full max-w-[1680px] flex-col overflow-hidden rounded-t-3xl bg-neutral-100 sm:h-[94vh] sm:w-[97vw] sm:rounded-3xl"
         initial={{ opacity: 0, y: 32, scale: 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         exit={{ opacity: 0, y: 24, scale: 0.98 }}
@@ -155,7 +160,7 @@ function Viewer({ index, onClose }: { index: number; onClose: () => void }) {
           </button>
         </div>
 
-        <div className="grid min-h-0 flex-1 gap-5 overflow-y-auto p-4 sm:p-6 lg:grid-cols-[1fr_300px] lg:overflow-hidden">
+        <div className="grid min-h-0 flex-1 gap-5 overflow-y-auto p-4 sm:p-6 lg:grid-cols-[1fr_340px] lg:overflow-hidden">
           <div className="flex min-h-[70vh] min-w-0 flex-col lg:min-h-0">
             <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-(color:--color-n3-grey)">Computador</p>
             <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-xl border border-neutral-300 bg-white shadow-sm">
@@ -164,14 +169,14 @@ function Viewer({ index, onClose }: { index: number; onClose: () => void }) {
                 <span className="h-2 w-2 rounded-full bg-neutral-300" />
                 <span className="h-2 w-2 rounded-full bg-neutral-300" />
               </div>
-              <div className="min-h-0 flex-1"><SiteFrame src={p.embed} title={`Site ${p.nome} no computador`} fallback={`/portfolio/${p.slug}-desktop.webp`} baseWidth={1280} /></div>
+              <div className="min-h-0 flex-1"><SiteFrame src={p.embed} title={`Site ${p.nome} no computador`} fallback={`/portfolio/${p.slug}-desktop.webp`} baseWidth={1440} onLoaded={() => setDeskOk(true)} /></div>
             </div>
           </div>
 
-          <div className="mx-auto flex min-h-[70vh] w-full max-w-[300px] min-w-0 flex-col lg:min-h-0">
+          <div className="mx-auto flex min-h-[70vh] w-full max-w-[340px] min-w-0 flex-col lg:min-h-0">
             <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-(color:--color-n3-grey)">Celular</p>
             <div className="min-h-0 flex-1 overflow-hidden rounded-[2rem] border-[6px] border-neutral-900 bg-neutral-900 shadow-lg">
-              <div className="h-full overflow-hidden rounded-[1.5rem] bg-white"><SiteFrame src={p.embed} title={`Site ${p.nome} no celular`} fallback={`/portfolio/${p.slug}-mobile.webp`} baseWidth={390} /></div>
+              <div className="h-full overflow-hidden rounded-[1.5rem] bg-white"><SiteFrame src={p.embed} title={`Site ${p.nome} no celular`} fallback={`/portfolio/${p.slug}-mobile.webp`} baseWidth={390} enabled={deskOk} /></div>
             </div>
           </div>
         </div>
