@@ -73,7 +73,10 @@ function Fundo({ cor }: { cor: string }) {
   );
 }
 
-function SiteFrame({ src, title, fallback, baseWidth, enabled = true, onLoaded }: { src: string; title: string; fallback: string; baseWidth: number; enabled?: boolean; onLoaded?: () => void }) {
+/** Faixa final (em px do site) escondida no pop-up: remove o crédito de rodapé. */
+const CORTE_RODAPE = 72;
+
+function SiteFrame({ src, title, fallback, baseWidth, enabled = true, onLoaded, crop = 0 }: { src: string; title: string; fallback: string; baseWidth: number; enabled?: boolean; onLoaded?: () => void; crop?: number }) {
   const boxRef = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0);
 
@@ -97,7 +100,7 @@ function SiteFrame({ src, title, fallback, baseWidth, enabled = true, onLoaded }
           onLoad={onLoaded}
           sandbox="allow-scripts allow-same-origin allow-forms"
           className="absolute left-0 top-0 border-0 bg-white"
-          style={{ width: baseWidth, height: `${100 / scale}%`, transform: `scale(${scale})`, transformOrigin: "top left" }}
+          style={{ width: baseWidth, height: `calc(${100 / scale}% + ${crop}px)`, transform: `scale(${scale})`, transformOrigin: "top left" }}
         />
       )}
     </div>
@@ -169,14 +172,14 @@ function Viewer({ index, onClose }: { index: number; onClose: () => void }) {
                 <span className="h-2 w-2 rounded-full bg-neutral-300" />
                 <span className="h-2 w-2 rounded-full bg-neutral-300" />
               </div>
-              <div className="min-h-0 flex-1"><SiteFrame src={p.embed} title={`Site ${p.nome} no computador`} fallback={`/portfolio/${p.slug}-desktop.webp`} baseWidth={1440} onLoaded={() => setDeskOk(true)} /></div>
+              <div className="min-h-0 flex-1"><SiteFrame src={p.embed} title={`Site ${p.nome} no computador`} fallback={`/portfolio/${p.slug}-desktop.webp`} baseWidth={1440} onLoaded={() => setDeskOk(true)} crop={CORTE_RODAPE} /></div>
             </div>
           </div>
 
           <div className="mx-auto flex min-h-[70vh] w-full max-w-[340px] min-w-0 flex-col lg:min-h-0">
             <p className="mb-2 text-xs font-semibold uppercase tracking-wider text-(color:--color-n3-grey)">Celular</p>
             <div className="min-h-0 flex-1 overflow-hidden rounded-[2rem] border-[6px] border-neutral-900 bg-neutral-900 shadow-lg">
-              <div className="h-full overflow-hidden rounded-[1.5rem] bg-white"><SiteFrame src={p.embed} title={`Site ${p.nome} no celular`} fallback={`/portfolio/${p.slug}-mobile.webp`} baseWidth={390} enabled={deskOk} /></div>
+              <div className="h-full overflow-hidden rounded-[1.5rem] bg-white"><SiteFrame src={p.embed} title={`Site ${p.nome} no celular`} fallback={`/portfolio/${p.slug}-mobile.webp`} baseWidth={390} enabled={deskOk} crop={CORTE_RODAPE} /></div>
             </div>
           </div>
         </div>
