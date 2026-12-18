@@ -270,7 +270,7 @@ export function PortfolioView() {
 
       <section id="projetos" className="scroll-mt-24 py-16 sm:py-24">
         <div className="n3-container max-w-6xl">
-          <ul className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid gap-6 sm:grid-cols-2 xl:grid-cols-4">
             {PROJETOS.map((p, i) => (
               <li key={p.slug}>
                 <Reveal delay={(i % 3) * 0.08} className="h-full">

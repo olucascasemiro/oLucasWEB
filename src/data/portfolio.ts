@@ -51,14 +51,4 @@ export const PROJETOS: ProjetoPortfolio[] = [
     cor: "#b89b78",
     embed: "https://drajaquelineginecologia.com.br/",
   },
-  {
-    slug: "icc",
-    nome: "ICC Escadas",
-    nicho: "Arquitetura e escadas sob medida",
-    resumo:
-      "Site com estética premium para valorizar o produto, com galeria de obras e chamada direta para orçamento.",
-    entregas: ["Galeria de projetos", "Visual premium", "WhatsApp"],
-    cor: "#6b6b6b",
-    embed: "https://iccescadas.com.br/",
-  },
 ];
